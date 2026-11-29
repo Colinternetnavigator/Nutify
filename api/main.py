@@ -511,23 +511,21 @@ def safe_json_for_html(value) -> str:
 
 
 def color_options(selected: Optional[str] = None, include_default: bool = False) -> str:
-    options = ""
+    """Custom swatch picker so colours show on mobile (native <option> ignores background)."""
+    html = '<div class="colour-picker" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;">'
     if include_default:
-        options += (
-            '<option value="" '
-            f'{"selected" if not selected else ""}>'
-            'Use default / group colour</option>'
-        )
-
+        html += f'<label style="display:flex;align-items:center;gap:4px;font-size:0.85rem;"><input type="radio" name="color" value="" {"checked" if not selected else ""} style="width:auto;"> Default</label>'
     for colour in GROUP_COLORS:
         name = COLOR_NAMES.get(colour, colour)
-        options += (
-            f'<option value="{colour}" '
-            f'style="background:{colour};color:white;font-weight:700;" '
-            f'{"selected" if selected == colour else ""}>'
-            f'{name}</option>'
+        checked = "checked" if selected == colour else ""
+        html += (
+            f'<label title="{name}" style="display:flex;align-items:center;gap:4px;cursor:pointer;">'
+            f'<input type="radio" name="color" value="{colour}" {checked} style="width:auto;margin:0;">'
+            f'<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{colour};border:1px solid #ccc;"></span>'
+            f'</label>'
         )
-    return options
+    html += '</div>'
+    return html
 
 
 def icon_options(selected: str = "dot") -> str:
@@ -2436,7 +2434,8 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <select name="group_id">{_group_options(user, db)}</select>
 
         <label>Colour (only if not in a group)</label>
-        <select name="color" aria-label="Item colour">{colour_opts}</select>
+        <label>Colour (only if not in a group)</label>
+        {colour_opts}
 
         <label>Calendar icon</label>
         <select name="icon" aria-label="Calendar icon">{icons}</select>
@@ -2526,6 +2525,7 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
 @app.post("/documents")
 async def create_document(request: Request, db: Session = Depends(get_db)):
     user = require_user(request, db)
+    form = await request.form()
     if not user.email_verified:
         return RedirectResponse("/account?msg=Please+verify+your+email+before+adding+reminders", status_code=302)
     if not is_unlimited(user):
@@ -2541,7 +2541,6 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
                     recurring_count += 1
             if recurring_count >= 1:
                 return RedirectResponse("/add?limit=1", status_code=302)
-    form = await request.form()
 
     name = (form.get("name") or "").strip()
     doc_type = form.get("doc_type") or "other"
@@ -2647,7 +2646,8 @@ def edit_document_page(doc_id: str, request: Request, db: Session = Depends(get_
         <select name="group_id">{_group_options(user, db, doc.group_id)}</select>
 
         <label>Colour (only if not in a group)</label>
-        <select name="color" aria-label="Item colour">{colour_opts}</select>
+        <label>Colour (only if not in a group)</label>
+        {colour_opts}
 
         <label>Calendar icon</label>
         <select name="icon" aria-label="Calendar icon">{icons}</select>
