@@ -523,9 +523,9 @@ def color_options(selected: Optional[str] = None, include_default: bool = False)
         name = COLOR_NAMES.get(colour, colour)
         options += (
             f'<option value="{colour}" '
-            f'style="color:{colour};font-weight:700;" '
+            f'style="background:{colour};color:white;font-weight:700;" '
             f'{"selected" if selected == colour else ""}>'
-            f'● {name}</option>'
+            f'{name}</option>'
         )
     return options
 
@@ -987,7 +987,7 @@ def register_page(request: Request, db: Session = Depends(get_db), error: str = 
         <label>Email <span class="req">*</span></label>
         <input name="email" type="email" value="{html.escape(email)}" required>
         <label>Password <span class="req">*</span></label>
-        <input name="password" type="password" required minlength="6">
+        <input name="password" type="password" required minlength="12" pattern="(?=.*[A-Z])(?=.*[0-9]).{12,}" title="At least 12 characters, one capital letter and one number">>
         <button type="submit">Register</button>
       </form>
       <p style="text-align:center;"><a href="/login">Already have an account?</a></p>
@@ -1218,7 +1218,7 @@ def reset_password_page(token: str = "", request: Request = None, db: Session = 
       <form method="post" action="/reset-password">
         <input type="hidden" name="token" value="{html.escape(token)}">
         <label>New password</label>
-        <input name="password" type="password" required minlength="6">
+        <input name="password" type="password" required minlength="12" pattern="(?=.*[A-Z])(?=.*[0-9]).{12,}" title="At least 12 characters, one capital letter and one number">>
         <button type="submit">Update password</button>
       </form>
     </div>
@@ -1271,7 +1271,7 @@ def _doc_row_html(d: Document, today: date, current_user_id: str) -> str:
       <div style="display:flex;align-items:flex-start;gap:8px;">
         <input type="checkbox" name="ids" value="{d.id}" style="width:auto;margin-top:4px;">
         <div>
-          <span class="{icon_class}" style="color:{color};background:{color};display:inline-flex;vertical-align:middle;margin-right:6px;{'color:white;' if icon_class == 'cal-dot' else ''}">{html.escape(symbol)}</span>
+          <span class="{icon_class}" style="color:{color if icon_class != 'cal-dot' else 'white'};background:{color if icon_class == 'cal-dot' else 'transparent'};display:inline-flex;vertical-align:middle;margin-right:6px;">{html.escape(symbol)}</span>
           <strong>{html.escape(d.name)}</strong> {shared}
           <div class="meta">{html.escape(d.doc_type)}</div>
           <span class="{cls}">{expiry_text}</span>
@@ -1498,7 +1498,7 @@ def faq_page(request: Request, db: Session = Depends(get_db)):
       <details style="margin:10px 0;"><summary><strong>Can I share reminders with family?</strong></summary><p>Yes. Create a group and share it by email so others can see the items in that group.</p></details>
       <details style="margin:10px 0;"><summary><strong>What if I miss a reminder?</strong></summary><p>Expired items stay visible and are highlighted. You can mark one as done and create a new reminder for the next expiry.</p></details>
       <details style="margin:10px 0;"><summary><strong>Can I upload documents?</strong></summary><p>Yes. You can upload policies, passports, licences and more, then view or download them later from My Documents.</p></details>
-      <details style="margin:10px 0;"><summary><strong>How do I cancel Unlimited?</strong></summary><p>Once billing is connected you’ll be able to manage or cancel your subscription from the Account page.</p></details>
+      <details style="margin:10px 0;"><summary><strong>How do I cancel Unlimited?</strong></summary><p>You can cancel anytime without further charge. To cancel you need to open the Account page and use the Cancel subscription button (this will take you to Google Play to manage your subscription once billing is connected).</p></details>
     </div>
     <div class="card">
       <h3>Contact us</h3>
@@ -1621,9 +1621,9 @@ def account_page(request: Request, db: Session = Depends(get_db), msg: str = "")
         <label>Current password</label>
         <input name="current" type="password" required>
         <label>New password</label>
-        <input name="new_password" type="password" required minlength="6">
+        <input name="new_password" type="password" required minlength="12" pattern="(?=.*[A-Z])(?=.*[0-9]).{12,}" title="At least 12 characters, one capital letter and one number">
         <label>Confirm new password</label>
-        <input name="confirm_password" type="password" required minlength="6">
+        <input name="confirm_password" type="password" required minlength="12">
         <button type="submit">Update password</button>
       </form>
       <p style="margin-top:12px;"><a href="/forgot-password">Forgot password?</a></p>
