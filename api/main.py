@@ -511,16 +511,37 @@ def safe_json_for_html(value) -> str:
 
 
 def color_options(selected: Optional[str] = None, include_default: bool = False) -> str:
-    options = ""
+    selected = selected or ""
+    current_name = "Use default / group colour" if not selected else COLOR_NAMES.get(selected, selected)
+    current_color = selected or "#333"
+    items = ""
     if include_default:
-        options += f'<option value="" {"selected" if not selected else ""}>Use default / group colour</option>'
+        items += f'<div class="colour-item" data-value="" style="color:#333;">Use default / group colour</div>'
     for colour in GROUP_COLORS:
         name = COLOR_NAMES.get(colour, colour)
-        options += (
-            f'<option value="{colour}" style="color:{colour};font-weight:700;" '
-            f'{"selected" if selected == colour else ""}>{name}</option>'
-        )
-    return f'<select name="color" aria-label="Item colour">{options}</select>'
+        items += f'<div class="colour-item" data-value="{colour}" style="color:{colour};font-weight:700;">{name}</div>'
+    return f"""
+    <div class="colour-select" style="position:relative;">
+      <input type="hidden" name="color" value="{selected}">
+      <div class="colour-display" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'" style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;color:{current_color};font-weight:700;cursor:pointer;">{current_name} ▾</div>
+      <div class="colour-list" style="display:none;position:absolute;z-index:10;background:#fff;border:1px solid #ddd;border-radius:8px;max-height:220px;overflow:auto;width:100%;box-shadow:0 4px 12px rgba(0,0,0,.1);">
+        {items}
+      </div>
+    </div>
+    <script>
+    document.querySelectorAll('.colour-select').forEach(box => {{
+      box.querySelectorAll('.colour-item').forEach(item => {{
+        item.onclick = () => {{
+          box.querySelector('input').value = item.dataset.value;
+          const disp = box.querySelector('.colour-display');
+          disp.textContent = item.textContent + ' ▾';
+          disp.style.color = item.style.color || '#333';
+          box.querySelector('.colour-list').style.display = 'none';
+        }};
+      }});
+    }});
+    </script>
+    """
 
 
 def icon_options(selected: str = "dot") -> str:
