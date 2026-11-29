@@ -511,21 +511,16 @@ def safe_json_for_html(value) -> str:
 
 
 def color_options(selected: Optional[str] = None, include_default: bool = False) -> str:
-    """Custom swatch picker so colours show on mobile (native <option> ignores background)."""
-    html = '<div class="colour-picker" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;">'
+    options = ""
     if include_default:
-        html += f'<label style="display:flex;align-items:center;gap:4px;font-size:0.85rem;"><input type="radio" name="color" value="" {"checked" if not selected else ""} style="width:auto;"> Default</label>'
+        options += f'<option value="" {"selected" if not selected else ""}>Use default / group colour</option>'
     for colour in GROUP_COLORS:
         name = COLOR_NAMES.get(colour, colour)
-        checked = "checked" if selected == colour else ""
-        html += (
-            f'<label title="{name}" style="display:flex;align-items:center;gap:4px;cursor:pointer;">'
-            f'<input type="radio" name="color" value="{colour}" {checked} style="width:auto;margin:0;">'
-            f'<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{colour};border:1px solid #ccc;"></span>'
-            f'</label>'
+        options += (
+            f'<option value="{colour}" style="color:{colour};font-weight:700;" '
+            f'{"selected" if selected == colour else ""}>{name}</option>'
         )
-    html += '</div>'
-    return html
+    return f'<select name="color" aria-label="Item colour">{options}</select>'
 
 
 def icon_options(selected: str = "dot") -> str:
@@ -2434,7 +2429,6 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <select name="group_id">{_group_options(user, db)}</select>
 
         <label>Colour (only if not in a group)</label>
-        <label>Colour (only if not in a group)</label>
         {colour_opts}
 
         <label>Calendar icon</label>
@@ -2645,7 +2639,6 @@ def edit_document_page(doc_id: str, request: Request, db: Session = Depends(get_
         <label>Group / subgroup</label>
         <select name="group_id">{_group_options(user, db, doc.group_id)}</select>
 
-        <label>Colour (only if not in a group)</label>
         <label>Colour (only if not in a group)</label>
         {colour_opts}
 
