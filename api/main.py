@@ -833,6 +833,10 @@ label {
   font-size:12px;
   line-height:1;
 }
+select[name="icon"], select[name="icon"] option {
+  color: #111 !important;
+  filter: grayscale(1) brightness(0);
+}
 .cal-icon {
   width:auto;
   min-width:16px;
@@ -843,7 +847,7 @@ label {
   cursor:pointer;
   padding:0;
   color:#111 !important;
-  filter: grayscale(1) brightness(0);
+  filter: grayscale(1) brightness(0) !important;
 }
 .modal-bg {
   display:none;
@@ -1914,7 +1918,7 @@ def reminders(request: Request, db: Session = Depends(get_db), view: str = "list
                 else:
                     dots += (
                         f'<span class="cal-icon" '
-                        f'style="color:{colour};{opacity}" '
+                        f'style="color:{colour if colour else "#111"};{opacity}" '
                         f'title="{tip}" role="button" tabindex="0" '
                         f'onclick=\'showDoc({payload})\' '
                         f'onkeydown="if(event.key===\'Enter\')showDoc({payload})">'
