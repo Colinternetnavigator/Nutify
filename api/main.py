@@ -167,8 +167,8 @@ COLOR_NAMES = {
 ITEM_ICONS = [
     ("dot", "●", "Default dot"),
     ("house", "⌂", "House"),
-    ("car", "🚗", "Car"),
-    ("passport", "🛂", "Passport"),
+    ("car", "🚘", "Car"),
+    ("passport", "📘", "Passport"),
     ("document", "▤", "Document"),
     ("insurance", "🌀", "Insurance"),
     ("key", "🔑", "Key"),
@@ -834,8 +834,7 @@ label {
   line-height:1;
 }
 select[name="icon"], select[name="icon"] option {
-  color: #111 !important;
-  filter: grayscale(1) brightness(0);
+  color: #111;
 }
 .cal-icon {
   width:auto;
@@ -846,8 +845,7 @@ select[name="icon"], select[name="icon"] option {
   font-size:16px;
   cursor:pointer;
   padding:0;
-  color:#111 !important;
-  filter: grayscale(1) brightness(0) !important;
+  color:#111;
 }
 .modal-bg {
   display:none;
