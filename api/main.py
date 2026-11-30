@@ -167,18 +167,18 @@ COLOR_NAMES = {
 ITEM_ICONS = [
     ("dot", "●", "Default dot"),
     ("house", "⌂", "House"),
-    ("car", "⬤", "Car"),
-    ("passport", "■", "Passport"),
-    ("document", "▣", "Document"),
-    ("insurance", "◈", "Insurance"),
-    ("key", "●", "Key"),
+    ("car", "🚗", "Car"),
+    ("passport", "🛂", "Passport"),
+    ("document", "▤", "Document"),
+    ("insurance", "🌀", "Insurance"),
+    ("key", "🔑", "Key"),
     ("health", "✚", "Health"),
     ("money", "£", "Money"),
     ("subscription", "↻", "Subscription"),
     ("membership", "★", "Membership"),
-    ("warranty", "⚙", "Warranty"),
+    ("warranty", "🔧", "Warranty"),
     ("travel", "✈", "Travel"),
-    ("pet", "●", "Pet"),
+    ("pet", "🐕", "Pet"),
     ("heart", "♥", "Heart"),
     ("diamond", "◆", "Diamond"),
     ("triangle", "▲", "Triangle"),
@@ -842,6 +842,8 @@ label {
   font-size:16px;
   cursor:pointer;
   padding:0;
+  color:#111 !important;
+  filter: grayscale(1) brightness(0);
 }
 .modal-bg {
   display:none;
