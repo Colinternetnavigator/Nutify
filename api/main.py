@@ -50,6 +50,9 @@ DOC_TYPES = [
     ("passport", "Passport"),
     ("driving_licence", "Driving licence"),
     ("insurance", "Insurance"),
+    ("finance", "Finance / Mortgage"),
+    ("medication", "Medication"),
+    ("food", "Food"),
     ("mot", "MOT"),
     ("subscription", "Subscription"),
     ("tax", "Tax / Self Assessment"),
@@ -66,6 +69,22 @@ TYPE_FIELDS = {
         ("auto_renewal", "Auto-renewal on", "checkbox"),
         ("cover_amount", "Cover amount", "text"),
         ("premium", "Premium / cost", "text"),
+    ],
+    "finance": [
+        ("finance_type", "Finance type", "select"),
+        ("provider", "Provider / lender", "text"),
+        ("account_number", "Account / reference", "text"),
+        ("amount", "Amount / balance", "text"),
+        ("rate", "Interest rate", "text"),
+    ],
+    "medication": [
+        ("name", "Medication name", "text"),
+        ("dosage", "Dosage", "text"),
+        ("pharmacy", "Pharmacy", "text"),
+    ],
+    "food": [
+        ("item", "Item", "text"),
+        ("location", "Where stored", "text"),
     ],
     "mot": [
         ("registration", "Vehicle registration", "text"),
@@ -148,24 +167,24 @@ COLOR_NAMES = {
 ITEM_ICONS = [
     ("dot", "●", "Default dot"),
     ("house", "⌂", "House"),
-    ("car", "🚗", "Car"),
-    ("passport", "🛂", "Passport"),
-    ("document", "📄", "Document"),
-    ("insurance", "🛡️", "Insurance shield"),
-    ("key", "🔑", "Key"),
+    ("car", "⬤", "Car"),
+    ("passport", "■", "Passport"),
+    ("document", "▣", "Document"),
+    ("insurance", "◈", "Insurance"),
+    ("key", "●", "Key"),
     ("health", "✚", "Health"),
     ("money", "£", "Money"),
     ("subscription", "↻", "Subscription"),
     ("membership", "★", "Membership"),
-    ("warranty", "🔧", "Warranty"),
+    ("warranty", "⚙", "Warranty"),
     ("travel", "✈", "Travel"),
-    ("pet", "🐾", "Pet"),
+    ("pet", "●", "Pet"),
     ("heart", "♥", "Heart"),
     ("diamond", "◆", "Diamond"),
     ("triangle", "▲", "Triangle"),
     ("square", "■", "Square"),
     ("star", "★", "Star"),
-    ("bell", "♟", "Other symbol"),
+    ("bell", "●", "Other"),
 ]
 
 ICON_MAP = {
@@ -2419,9 +2438,29 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <input name="name" value="{safe_name}" placeholder="e.g. Car insurance" required>
 
         <label>Type <span class="req">*</span></label>
-        <select name="doc_type" id="docType" required onchange="updateExtraFields()">
+        <select name="doc_type" id="docType" required onchange="updateExtraFields();toggleRenewalHelp()">
           {_type_options(safe_type)}
         </select>
+
+        <div id="financeTypeBox" style="display:none;margin-top:8px;">
+          <label>Finance type</label>
+          <select name="finance_type">
+            <option value="mortgage">Mortgage</option>
+            <option value="vehicle">Vehicle finance</option>
+            <option value="bnpl">Buy Now Pay Later</option>
+            <option value="loan">Loan</option>
+            <option value="credit_card">Credit card</option>
+            <option value="overdraft">Overdraft</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div id="renewalHelpBox" style="display:none;margin:8px 0;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+            <input type="checkbox" name="renewal_help" value="true" style="width:auto;margin:0;">
+            Help me with renewal closer to the time (prices, links, etc.)
+          </label>
+        </div>
 
         <label>Expiry date <span class="req">*</span></label>
         <input name="expiry_date" type="date" value="{safe_expiry}" required>
@@ -2457,11 +2496,6 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <p class="hint">Choose a symbol to make this item easy to spot on your calendar. The default is a coloured dot.</p>
 
         <div id="extraFields"></div>
-
-        <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:12px 0;">
-          <input type="checkbox" name="renewal_help" value="true" style="width:auto;margin:0;">
-          Help me with renewal closer to the time (prices, links, etc.)
-        </label>
 
         <label>Notes</label>
         <textarea name="notes" rows="3" placeholder="Optional notes">{safe_notes}</textarea>
@@ -2503,6 +2537,12 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         box.innerHTML = '';
       }}
     }}
+    function toggleRenewalHelp() {{
+      const t = document.getElementById('docType').value;
+      const show = (t === 'insurance' || t === 'finance');
+      document.getElementById('renewalHelpBox').style.display = show ? 'block' : 'none';
+      document.getElementById('financeTypeBox').style.display = t === 'finance' ? 'block' : 'none';
+    }}
     function updateExtraFields() {{
       const t = document.getElementById('docType').value;
       const fields = TYPE_FIELDS[t] || [];
@@ -2528,6 +2568,7 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
     }}
 
     updateExtraFields();
+    toggleRenewalHelp();
     const params = new URLSearchParams(location.search);
     if (params.get("prefill_from")) {{
       alert("Could not auto-fill from this file. Please fill in the details manually.");
@@ -2708,6 +2749,7 @@ def edit_document_page(doc_id: str, request: Request, db: Session = Depends(get_
     }}
 
     updateExtraFields();
+    toggleRenewalHelp();
     </script>
     """
     return page("Edit item", body, user)
