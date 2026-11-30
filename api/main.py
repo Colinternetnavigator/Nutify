@@ -589,10 +589,10 @@ def static_file(filename: str):
 @app.get("/brand-logo")
 def brand_logo():
     candidates = [
-        Path("static/Nutifylogo.webp"),
-        Path("Static/Nutifylogo.webp"),
-        Path(__file__).resolve().parent / "static" / "Nutifylogo.webp",
-        Path(__file__).resolve().parent / "Static" / "Nutifylogo.webp",
+        Path("static/NutifyLogo.webp"),
+        Path("Static/NutifyLogo.webp"),
+        Path(__file__).resolve().parent / "static" / "NutifyLogo.webp",
+        Path(__file__).resolve().parent / "Static" / "NutifyLogo.webp",
     ]
     for candidate in candidates:
         if candidate.is_file():
@@ -910,6 +910,7 @@ def page(title: str, body: str, user: Optional[User] = None, show_fab: bool = Fa
           <a href="/account">👤 My Account</a>
           <a href="/about">ℹ️ About</a>
           <a href="/faq">❓ FAQ & Contact</a>
+          <a href="/privacy">🔒 Privacy</a>
           <a href="/logout">🚪 Logout</a>
         </div>
         '''
@@ -1516,6 +1517,23 @@ async def add_from_doc(request: Request, file: UploadFile = File(...), db: Sessi
     return RedirectResponse(f"/add?prefill_from={file_id}", status_code=302)
 
 
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    body = """
+    <div class="card">
+      <h2>Privacy policy</h2>
+      <p>Last updated: November 2026</p>
+      <p>Nutify stores the information you give us so we can run the service: your email address, the reminders and documents you upload, and (if you choose) push notification settings.</p>
+      <p>We use this data only to provide the reminders, store your documents, and contact you about your account. We do not sell your data.</p>
+      <p>Session cookies are used to keep you logged in. These are essential and do not track you across other sites.</p>
+      <p>You can delete your account and all associated data at any time from the Account page.</p>
+      <p>Questions? Email <a href="mailto:support@nutify.co.uk">support@nutify.co.uk</a>.</p>
+    </div>
+    """
+    return page("Privacy", body, user)
 
 @app.get("/faq", response_class=HTMLResponse)
 def faq_page(request: Request, db: Session = Depends(get_db)):
