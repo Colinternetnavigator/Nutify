@@ -1015,6 +1015,8 @@ def register_page(request: Request, db: Session = Depends(get_db), error: str = 
     msg = ""
     if error == "exists":
         msg = '<p class="hint" style="color:var(--danger);">An account with that email already exists. <a href="/login">Log in</a></p>'
+    elif error == "weak":
+        msg = '<p class="hint" style="color:var(--danger);">Password must be at least 12 characters with one capital letter and one number.</p>'
     elif error == "unverified":
         msg = f'<p class="hint">This email is waiting for verification. <a href="/resend-verification?email={html.escape(email)}">Resend verification email</a></p>'
 
@@ -1026,7 +1028,11 @@ def register_page(request: Request, db: Session = Depends(get_db), error: str = 
         <label>Email <span class="req">*</span></label>
         <input name="email" type="email" value="{html.escape(email)}" required>
         <label>Password <span class="req">*</span></label>
-        <input name="password" type="password" required minlength="12" pattern="(?=.*[A-Z])(?=.*[0-9]).{12,}" title="At least 12 characters, one capital letter and one number">
+        <div style="position:relative;">
+          <input name="password" id="pw" type="password" required minlength="12" style="padding-right:40px;">
+          <span onclick="const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:1.2rem;">👁</span>
+        </div>
+        <p class="hint">At least 12 characters, one capital letter and one number.</p>
         <button type="submit">Register</button>
       </form>
       <p style="text-align:center;"><a href="/login">Already have an account?</a></p>
@@ -1038,6 +1044,8 @@ def register_page(request: Request, db: Session = Depends(get_db), error: str = 
 @app.post("/register")
 def register(email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     email = email.strip().lower()
+    if len(password) < 12 or not any(c.isupper() for c in password) or not any(c.isdigit() for c in password):
+        return RedirectResponse(f"/register?error=weak&email={email}", status_code=302)
     existing = db.query(User).filter(User.email == email).first()
 
     # Clean up old unverified accounts older than 1 hour
