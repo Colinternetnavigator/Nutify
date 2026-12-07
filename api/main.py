@@ -1641,19 +1641,22 @@ def upgrade_page(request: Request, db: Session = Depends(get_db)):
     if not user:
         return RedirectResponse("/login")
     body = """
-    <div class="card">
+    <div class="card" style="text-align:center;">
+      <img src="/static/ScoutUnlimited.png" alt="" style="max-width:180px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h2>Upgrade to Unlimited</h2>
       <p>Free plan: 3 push reminders, max 2 groups, colours only (default calendar dot).</p>
       <h3>Unlimited includes</h3>
-      <ul>
+      <ul style="text-align:left;display:inline-block;">
         <li>Unlimited push + email reminders</li>
         <li>Unlimited groups</li>
         <li>Custom calendar icons</li>
         <li>Unlimited recurring reminders</li>
+        <li>Multiple notifications on one reminder (e.g. 3, 2 and 1 day before)</li>
+        <li><strong>Cancel anytime</strong></li>
       </ul>
       <p><strong>Monthly</strong> £0.89 / month</p>
       <button onclick="alert('Google Play billing ready — connect later')">Subscribe monthly</button>
-      <p style="margin-top:16px;"><strong>Yearly</strong> £4.99 / year</p>
+      <p style="margin-top:16px;"><strong>Yearly</strong> £4.99 / year <span style="color:#16a34a;font-weight:700;">(53% cheaper than monthly!)</span></p>
       <button onclick="alert('Google Play billing ready — connect later')">Subscribe yearly</button>
       <p class="hint" style="margin-top:20px;">Buttons are placeholders for Google Play Billing integration.</p>
     </div>
@@ -2179,6 +2182,9 @@ def groups_page(request: Request, db: Session = Depends(get_db)):
 
     body = f"""
     <h2>Groups</h2>
+    <div class="card">
+      <p>Create groups to keep your reminders organised. For example a “Car” group could contain Car finance, Car insurance and MOT reminders.</p>
+    </div>
     <div class="card">
       <h3>Create group</h3>
       <form method="post" action="/groups" class="form-row">
