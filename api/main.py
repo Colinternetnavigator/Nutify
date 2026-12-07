@@ -1761,6 +1761,23 @@ def dashboard_overview(request: Request, db: Session = Depends(get_db)):
     valid = [d for d in docs if (d.expiry_date.date() - today).days > 28]
     upcoming = sorted([d for d in docs if d.expiry_date.date() >= today], key=lambda d: d.expiry_date)[:4]
 
+
+    def dash_row(d):
+        days = (d.expiry_date.date() - today).days
+        rem = d.reminder_days or 30
+        return f"""
+        <div class="doc-row" style="position:relative;cursor:pointer;" onclick="this.querySelector('.dash-menu').style.display=this.querySelector('.dash-menu').style.display==='block'?'none':'block'">
+          <div><strong>{html.escape(d.name)}</strong><div class="meta">{html.escape(d.doc_type)} · reminder set {rem}d before</div></div>
+          <span class="expiry-ok">Due in {days}d</span>
+          <div class="dash-menu" style="display:none;position:absolute;right:0;top:100%;background:#fff;border:1px solid #ddd;border-radius:8px;z-index:5;min-width:140px;box-shadow:0 4px 12px rgba(0,0,0,.1);">
+            <a href="/documents/{d.id}/edit" style="display:block;padding:10px 14px;text-decoration:none;color:inherit;">✏️ Edit</a>
+            <form method="post" action="/documents/{d.id}/delete" style="margin:0;" onsubmit="return confirm('Delete this reminder?')">
+              <button type="submit" style="width:100%;text-align:left;background:none;border:none;padding:10px 14px;color:#dc2626;cursor:pointer;">🗑️ Delete</button>
+            </form>
+          </div>
+        </div>"""
+    upcoming_html = ''.join(dash_row(d) for d in upcoming) or '<p class="hint">Nothing upcoming.</p>'
+
     body = f"""
     <h2>Dashboard</h2>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;">
@@ -1786,7 +1803,7 @@ def dashboard_overview(request: Request, db: Session = Depends(get_db)):
       <a href="/reminders" style="color:var(--accent-dark);font-weight:600;text-decoration:none;">See all</a>
     </div>
     <div class="card">
-      {''.join(f'<div class="doc-row"><div><strong>{html.escape(d.name)}</strong><div class="meta">{html.escape(d.doc_type)}</div></div><span class="expiry-ok">Due in {(d.expiry_date.date()-today).days}d</span></div>' for d in upcoming) or '<p class="hint">Nothing upcoming.</p>'}
+      {upcoming_html}
     </div>
     """
     return page("Dashboard", body, user, show_fab=True)
@@ -2167,7 +2184,8 @@ def groups_page(request: Request, db: Session = Depends(get_db)):
             owner_actions = f"""
             <form method="post" action="/groups/{g.id}/update" class="form-row" style="margin-top:10px;">
               <input name="name" value="{html.escape(g.name, quote=True)}" required>
-              <select name="color" aria-label="Group colour">{color_opts}</select>
+              <label>Colour</label>
+              {color_options(g.color)}
               <button type="submit" class="btn-sm" style="width:auto;">Save</button>
             </form>
             <form method="post" action="/groups/{g.id}/share" style="margin-top:8px;" class="form-row">
@@ -2206,7 +2224,7 @@ def groups_page(request: Request, db: Session = Depends(get_db)):
       <h3>Create group</h3>
       <form method="post" action="/groups" class="form-row">
         <input name="name" placeholder="e.g. Car, Household" required>
-        <select name="color" aria-label="Group colour">{color_opts}</select>
+        {color_options()}
         <button type="submit" style="width:auto;">Create</button>
       </form>
     </div>
@@ -2542,8 +2560,24 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         </div>
 
         <label>Remind me this many days before <span class="req">*</span></label>
-        <input name="reminder_days" type="text" value="30" placeholder="30 or 3,2,1" required>
-        <p class="hint">Enter one number, or several for Unlimited (e.g. 3,2,1).</p>
+        <label>Remind me this many days before <span class="req">*</span></label>
+        <div id="daysBoxes">
+          <input name="reminder_days" type="number" value="30" min="1" max="365" required style="margin-bottom:6px;">
+        </div>
+        <button type="button" onclick="addDayBox()" style="width:auto;margin:4px 0;font-size:0.9rem;">+ Add another notification to this reminder</button>
+        <script>
+        function addDayBox() {{
+          const box = document.getElementById('daysBoxes');
+          const inp = document.createElement('input');
+          inp.name = 'reminder_days';
+          inp.type = 'number';
+          inp.min = '1';
+          inp.max = '365';
+          inp.placeholder = 'Days before';
+          inp.style.marginBottom = '6px';
+          box.appendChild(inp);
+        }}
+        </script>
 
         <label>Group / subgroup</label>
         <select name="group_id">{_group_options(user, db)}</select>
@@ -2659,8 +2693,8 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
     name = (form.get("name") or "").strip()
     doc_type = form.get("doc_type") or "other"
     expiry_date = form.get("expiry_date")
-    raw_days = (form.get("reminder_days") or "30").strip()
-    parts = [int(x) for x in raw_days.replace(" ", "").split(",") if x.isdigit()]
+    days_vals = form.getlist("reminder_days") if hasattr(form, "getlist") else [form.get("reminder_days") or "30"]
+    parts = [int(x) for x in days_vals if str(x).isdigit()]
     reminder_days = parts[0] if parts else 30
     if len(parts) > 1 and is_unlimited(user):
         extra["reminder_days_list"] = parts
