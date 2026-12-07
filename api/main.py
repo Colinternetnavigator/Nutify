@@ -577,6 +577,23 @@ def icon_options(selected: str = "dot") -> str:
 
 app = FastAPI(title="Nutify")
 
+from fastapi.responses import HTMLResponse as _HTML
+from fastapi import Request as _Req
+
+@app.exception_handler(500)
+async def internal_error_handler(request: _Req, exc):
+    body = """
+    <div class="card" style="text-align:center;max-width:420px;margin:40px auto;">
+      <img src="/static/ScoutBasic.png" alt="" style="max-width:140px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <h2>Something went wrong</h2>
+      <p>Please refresh the page and try again.</p>
+      <button onclick="location.reload()">Refresh</button>
+    </div>
+    """
+    return _HTML(content=body, status_code=500)
+
+
+
 
 # Support either "static" or "Static" for the logo directory.
 @app.get("/static/{filename}")
@@ -1144,7 +1161,7 @@ def verify_sent():
     <div class="card" style="text-align:center;">
       <h2>Check your email</h2>
       <p>We've sent a verification link. Click it to activate your account.</p>
-      <p class="hint">If you don't see it, check spam. The link expires in 1 hour.</p>
+      <p class="hint">If you don't see it, check your spam or junk folder. The link expires in 1 hour.</p>
       <p style="margin-top:16px;"><a href="/register">Back to register</a> (you can resend or try again after 1 hour)</p>
     </div>
     """
