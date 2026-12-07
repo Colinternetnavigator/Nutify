@@ -50,6 +50,7 @@ DOC_TYPES = [
     ("passport", "Passport"),
     ("driving_licence", "Driving licence"),
     ("insurance", "Insurance"),
+    ("travel_insurance", "Travel insurance"),
     ("finance", "Finance / Mortgage"),
     ("medication", "Medication"),
     ("food", "Food"),
@@ -2691,7 +2692,56 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
 
     db.add(doc)
     db.commit()
+
+    # Brother reminder suggestions
+    suggestions = []
+    ft = (extra.get("finance_type") or "").lower()
+    if doc_type == "insurance":
+        suggestions = [("mot", "MOT")]
+    elif doc_type == "mot":
+        suggestions = [("insurance", "Car insurance")]
+    elif doc_type == "finance" and ft in ("vehicle", "car"):
+        suggestions = [("insurance", "Car insurance"), ("mot", "MOT")]
+    elif doc_type == "finance" and ft == "mortgage":
+        suggestions = [("insurance", "Home insurance")]
+    elif doc_type == "insurance" and "home" in name.lower():
+        suggestions = [("finance", "Mortgage")]
+    elif doc_type == "driving_licence":
+        suggestions = [("insurance", "Car insurance"), ("mot", "MOT")]
+    elif doc_type == "passport":
+        suggestions = [("travel_insurance", "Travel insurance")]
+
+    if suggestions:
+        import urllib.parse
+        q = urllib.parse.urlencode({"s": ",".join(f"{k}:{v}" for k,v in suggestions)})
+        return RedirectResponse(f"/suggest?{q}", status_code=302)
     return RedirectResponse("/dashboard", status_code=302)
+
+
+
+@app.get("/suggest", response_class=HTMLResponse)
+def suggest_page(request: Request, s: str = "", db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    pairs = []
+    for part in s.split(","):
+        if ":" in part:
+            k, v = part.split(":", 1)
+            pairs.append((k, v))
+    buttons = ""
+    for k, label in pairs:
+        buttons += f'<a href="/add?name={html.escape(label)}&doc_type={html.escape(k)}" class="btn" style="display:block;margin:8px 0;text-align:center;">{html.escape("Add " + label)}</a>'
+    body = f"""
+    <div class="card" style="text-align:center;position:relative;max-width:420px;margin:20px auto;">
+      <a href="/dashboard" style="position:absolute;top:12px;right:16px;font-size:1.4rem;text-decoration:none;color:#999;">✕</a>
+      <img src="/static/ScoutLaughing.png" alt="" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <h3>Related reminders</h3>
+      <p>People who add this often also track:</p>
+      {buttons}
+    </div>
+    """
+    return page("Suggestion", body, user)
 
 
 @app.get("/documents/{doc_id}/edit", response_class=HTMLResponse)
