@@ -591,8 +591,12 @@ def brand_logo():
     candidates = [
         Path("static/NutifyLogo.png"),
         Path("Static/NutifyLogo.png"),
+        Path("static/Nutifylogo.png"),
+        Path("Static/Nutifylogo.png"),
         Path(__file__).resolve().parent / "static" / "NutifyLogo.png",
         Path(__file__).resolve().parent / "Static" / "NutifyLogo.png",
+        Path(__file__).resolve().parent / "static" / "Nutifylogo.png",
+        Path(__file__).resolve().parent / "Static" / "Nutifylogo.png",
     ]
     for candidate in candidates:
         if candidate.is_file():
@@ -949,7 +953,7 @@ def page(title: str, body: str, user: Optional[User] = None, show_fab: bool = Fa
 <body>
   <header class="header">
     <a href="/" class="logo">
-      <img src="/brand-logo" alt="Nutify logo" onerror="this.style.display='none'">
+      <img src="/brand-logo" alt="Nutify logo" onerror="this.src='/static/NutifyLogo.png';this.onerror=null;">
       <span>Nutify</span>
     </a>
     {menu}
@@ -2514,7 +2518,9 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         </div>
 
         <label>Remind me this many days before <span class="req">*</span></label>
-        <input name="reminder_days" type="number" value="30" min="1" max="365" required>
+        <label>Remind me this many days before <span class="req">*</span></label>
+        <input name="reminder_days" type="text" value="30" placeholder="30 or 3,2,1" required>
+        <p class="hint">Enter one number, or several for Unlimited (e.g. 3,2,1).</p>
 
         <label>Group / subgroup</label>
         <select name="group_id">{_group_options(user, db)}</select>
@@ -2632,7 +2638,11 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
     name = (form.get("name") or "").strip()
     doc_type = form.get("doc_type") or "other"
     expiry_date = form.get("expiry_date")
-    reminder_days = int(form.get("reminder_days") or 30)
+    raw_days = (form.get("reminder_days") or "30").strip()
+    parts = [int(x) for x in raw_days.replace(" ", "").split(",") if x.isdigit()]
+    reminder_days = parts[0] if parts else 30
+    if len(parts) > 1 and is_unlimited(user):
+        extra["reminder_days_list"] = parts
     notes = form.get("notes") or None
     group_id = form.get("group_id") or None
     color = form.get("color") or None
@@ -2933,6 +2943,30 @@ def check_reminders(db: Session = Depends(get_db)):
             owned_docs = db.query(Document).filter(Document.user_id == owner.id).order_by(Document.created_at).all()
             if doc.id not in [d.id for d in owned_docs[:3]]:
                 continue
+
+        # One-off renewal help email (backbone — affiliate link to be added later)
+        extra = parse_extra(doc)
+        if extra.get("renewal_help") and days_left <= 7 and days_left >= 0:
+            api_key = os.getenv("RESEND_API_KEY")
+            from_email = os.getenv("FROM_EMAIL", "noreply@nutify.co.uk")
+            if api_key:
+                try:
+                    import requests
+                    requests.post(
+                        "https://api.resend.com/emails",
+                        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                        json={
+                            "from": from_email,
+                            "to": [owner.email],
+                            "subject": f"Help with your {doc.name} renewal",
+                            "html": f"<p>Hi, your {html.escape(doc.name)} is due soon.</p><p>Affiliate link placeholder — to be added.</p>",
+                        },
+                        timeout=10,
+                    )
+                    extra["renewal_help_sent"] = True
+                    doc.extra_data = json.dumps(extra)
+                except Exception as e:
+                    print(f"Renewal help email failed: {e}")
 
         title = f"{doc.name} expires soon" if days_left >= 0 else f"{doc.name} has expired"
         body = (
