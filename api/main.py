@@ -1579,12 +1579,12 @@ def faq_page(request: Request, db: Session = Depends(get_db)):
       <h3>Frequently asked questions</h3>
       <details style="margin:10px 0;"><summary><strong>What is Nutify?</strong></summary><p>Nutify helps you keep track of important documents and renewal dates — passports, insurance, MOTs, subscriptions and more — and reminds you before they expire.</p></details>
       <details style="margin:10px 0;"><summary><strong>Is my data secure?</strong></summary><p>Yes. Your documents and details are stored securely and only accessible by you (and anyone you choose to share a group with).</p></details>
-      <details style="margin:10px 0;"><summary><strong>What’s the difference between Free and Unlimited?</strong></summary><p>Free includes 3 reminders, 2 groups, and 1 recurring reminder. Unlimited removes those limits and adds email notifications and custom calendar icons.</p></details>
-      <details style="margin:10px 0;"><summary><strong>How do reminders work?</strong></summary><p>You set an expiry date and how many days before you want to be notified. Nutify sends a push notification (and email on Unlimited) when the time comes.</p></details>
-      <details style="margin:10px 0;"><summary><strong>Can I share reminders with family?</strong></summary><p>Yes. Create a group and share it by email so others can see the items in that group.</p></details>
-      <details style="margin:10px 0;"><summary><strong>What if I miss a reminder?</strong></summary><p>Expired items stay visible and are highlighted. You can mark one as done and create a new reminder for the next expiry.</p></details>
-      <details style="margin:10px 0;"><summary><strong>Can I upload documents?</strong></summary><p>Yes. You can upload policies, passports, licences and more, then view or download them later from My Documents.</p></details>
-      <details style="margin:10px 0;"><summary><strong>How do I cancel Unlimited?</strong></summary><p>You can cancel anytime without further charge. To cancel you need to open the Account page and use the Cancel subscription button (this will take you to Google Play to manage your subscription once billing is connected).</p></details>
+      <details style="margin:10px 0;"><summary><strong>What’s the difference between Free and Unlimited?</strong></summary><p>Free includes 3 reminders, 2 groups, and 1 recurring reminder. Unlimited removes those limits and adds email notifications and custom calendar icons. <a href="/upgrade">See upgrade options</a></p></details>
+      <details style="margin:10px 0;"><summary><strong>How do reminders work?</strong></summary><p>You set an expiry date and how many days before you want to be notified. Nutify sends a push notification (and email on Unlimited) when the time comes. <a href="/reminders">Go to Reminders</a></p></details>
+      <details style="margin:10px 0;"><summary><strong>Can I share reminders with family?</strong></summary><p>Yes. Create a group and share it by email so others can see the items in that group. <a href="/groups">Manage groups</a></p></details>
+      <details style="margin:10px 0;"><summary><strong>What if I miss a reminder?</strong></summary><p>Expired items stay visible and are highlighted. You can mark one as done and create a new reminder for the next expiry. <a href="/reminders">View reminders</a></p></details>
+      <details style="margin:10px 0;"><summary><strong>Can I upload documents?</strong></summary><p>Yes. You can upload policies, passports, licences and more, then view or download them later from My Documents. <a href="/documents">My Documents</a></p></details>
+      <details style="margin:10px 0;"><summary><strong>How do I cancel Unlimited?</strong></summary><p>You can cancel anytime without further charge. To cancel you need to open the Account page and use the Cancel subscription button (this will take you to Google Play to manage your subscription once billing is connected). <a href="/account">Go to Account</a></p></details>
     </div>
     <div class="card">
       <h3>Contact us</h3>
@@ -2551,9 +2551,7 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <label>Colour (only if not in a group)</label>
         {colour_opts}
 
-        <label>Calendar icon</label>
-        <select name="icon" aria-label="Calendar icon">{icons}</select>
-        <p class="hint">Choose a symbol to make this item easy to spot on your calendar. The default is a coloured dot.</p>
+        {f'<label>Calendar icon</label><select name="icon" aria-label="Calendar icon">{icons}</select><p class="hint">Choose a symbol to make this item easy to spot on your calendar. The default is a coloured dot.</p>' if is_unlimited(user) else '<input type="hidden" name="icon" value="dot"><p class="hint">Custom icons are available on Unlimited. Free accounts use a coloured dot.</p>'}
 
         <div id="extraFields"></div>
 
@@ -2670,6 +2668,8 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
     group_id = form.get("group_id") or None
     color = form.get("color") or None
     icon = form.get("icon") or "dot"
+    if not is_unlimited(user):
+        icon = "dot"
 
     if not name or not expiry_date:
         raise HTTPException(400, "Name and expiry date are required")
@@ -2890,6 +2890,8 @@ async def edit_document(doc_id: str, request: Request, db: Session = Depends(get
     group_id = form.get("group_id") or None
     color = form.get("color") or None
     icon = form.get("icon") or "dot"
+    if not is_unlimited(user):
+        icon = "dot"
 
     if not name or not expiry_date:
         raise HTTPException(400, "Name and expiry date are required")
