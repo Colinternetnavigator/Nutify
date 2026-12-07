@@ -1630,9 +1630,9 @@ def about_page(request: Request, db: Session = Depends(get_db)):
     <div class="card" style="text-align:center;">
       <img src="/static/ScoutRunning.png" alt="Nutify scout" style="max-width:200px;margin-bottom:16px;" onerror="this.style.display='none'">
       <h2>About Nutify</h2>
-      <p>At Nutify we aim to be your secure one-stop shop for important documents and renewal dates.</p>
-      <p>Passports, insurance, MOTs, subscriptions — keep everything organised in one calm place and get friendly reminders before things expire.</p>
-      <p>In the future we plan to help even more: assisting with renewals and finding you better deals, so you can spend less time chasing paperwork and more time on the things that matter.</p>
+      <p>Nutify is your companion to help organise and track... well... life!</p>
+      <p>Passports, insurance, MOTs, subscriptions, medication and even the milk in your fridge! — keep everything organised in one calm place and get friendly reminders before things expire or it’s time to renew.</p>
+      <p>Also store policy documents for easy retrieval instead of sifting through your emails to find them.</p>
       <p class="hint">Secure, simple, and built for real life.</p>
     </div>
     """
@@ -1673,7 +1673,7 @@ def upgrade_page(request: Request, db: Session = Depends(get_db)):
       </ul>
       <p><strong>Monthly</strong> £0.89 / month</p>
       <button onclick="alert('Google Play billing ready — connect later')">Subscribe monthly</button>
-      <p style="margin-top:16px;"><strong>Yearly</strong> £4.99 / year <span style="color:#16a34a;font-weight:700;">(53% cheaper than monthly!)</span></p>
+      <p style="margin-top:16px;"><strong>Yearly</strong> £5.99 / year <span style="color:#16a34a;font-weight:700;">(44% cheaper than monthly!)</span></p>
       <button onclick="alert('Google Play billing ready — connect later')">Subscribe yearly</button>
       <p class="hint" style="margin-top:20px;">Buttons are placeholders for Google Play Billing integration.</p>
     </div>
@@ -2541,7 +2541,6 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
           <div id="secondBox"></div>
         </div>
 
-        <label>Remind me this many days before <span class="req">*</span></label>
         <label>Remind me this many days before <span class="req">*</span></label>
         <input name="reminder_days" type="text" value="30" placeholder="30 or 3,2,1" required>
         <p class="hint">Enter one number, or several for Unlimited (e.g. 3,2,1).</p>
