@@ -2200,14 +2200,19 @@ def groups_page(request: Request, db: Session = Depends(get_db)):
         else:
             owner_actions = '<span class="chip">Shared with you</span>'
 
+        item_count = db.query(Document).filter(Document.group_id == g.id).count()
         return f"""
         <div class="card">
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="group-header" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 0;" onclick="const d=this.nextElementSibling;d.style.display=d.style.display==='none'?'block':'none';this.querySelector('.arrow').textContent=d.style.display==='none'?'▸':'▾'">
             <span class="color-dot" style="background:{g.color}"></span>
             <strong>{html.escape(g.name)}</strong>
+            <span class="meta">({item_count} items)</span>
+            <span class="arrow" style="margin-left:auto;">▸</span>
           </div>
-          {sub_html}
-          {owner_actions}
+          <div class="group-details" style="display:none;margin-top:10px;border-top:1px solid #eee;padding-top:10px;">
+            {sub_html}
+            {owner_actions}
+          </div>
         </div>
         """
 
@@ -2749,23 +2754,29 @@ async def create_document(request: Request, db: Session = Depends(get_db)):
     db.add(doc)
     db.commit()
 
-    # Brother reminder suggestions
+    # Brother reminder suggestions — only if the related item doesn't already exist
+    existing_types = {d.doc_type for d in db.query(Document).filter(Document.user_id == user.id).all()}
     suggestions = []
     ft = (extra.get("finance_type") or "").lower()
+    candidates = []
     if doc_type == "insurance":
-        suggestions = [("mot", "MOT")]
+        candidates = [("mot", "MOT")]
     elif doc_type == "mot":
-        suggestions = [("insurance", "Car insurance")]
+        candidates = [("insurance", "Car insurance")]
     elif doc_type == "finance" and ft in ("vehicle", "car"):
-        suggestions = [("insurance", "Car insurance"), ("mot", "MOT")]
+        candidates = [("insurance", "Car insurance"), ("mot", "MOT")]
     elif doc_type == "finance" and ft == "mortgage":
-        suggestions = [("insurance", "Home insurance")]
+        candidates = [("insurance", "Home insurance")]
     elif doc_type == "insurance" and "home" in name.lower():
-        suggestions = [("finance", "Mortgage")]
+        candidates = [("finance", "Mortgage")]
     elif doc_type == "driving_licence":
-        suggestions = [("insurance", "Car insurance"), ("mot", "MOT")]
+        candidates = [("insurance", "Car insurance"), ("mot", "MOT")]
     elif doc_type == "passport":
-        suggestions = [("travel_insurance", "Travel insurance")]
+        candidates = [("travel_insurance", "Travel insurance")]
+    suggestions = [(k, v) for k, v in candidates if k not in existing_types]
+    # Also skip if the suggested type was just added in this session path
+    if doc_type in ("insurance", "mot") and (("mot" in existing_types and doc_type == "insurance") or ("insurance" in existing_types and doc_type == "mot")):
+        suggestions = [s for s in suggestions if s[0] not in existing_types]
 
     if suggestions:
         import urllib.parse
