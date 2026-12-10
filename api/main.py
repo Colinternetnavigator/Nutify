@@ -584,7 +584,7 @@ from fastapi import Request as _Req
 async def internal_error_handler(request: _Req, exc):
     body = """
     <div class="card" style="text-align:center;max-width:420px;margin:40px auto;">
-      <img src="/static/ScoutBasic.png" alt="" style="max-width:140px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutBasic.webp" alt="" style="max-width:140px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h2>Something went wrong</h2>
       <p>Please refresh the page and try again.</p>
       <button onclick="location.reload()">Refresh</button>
@@ -607,18 +607,18 @@ def static_file(filename: str):
 @app.get("/brand-logo")
 def brand_logo():
     candidates = [
-        Path("static/NutifyLogo.png"),
-        Path("Static/NutifyLogo.png"),
-        Path("static/Nutifylogo.png"),
-        Path("Static/Nutifylogo.png"),
-        Path(__file__).resolve().parent / "static" / "NutifyLogo.png",
-        Path(__file__).resolve().parent / "Static" / "NutifyLogo.png",
-        Path(__file__).resolve().parent / "static" / "Nutifylogo.png",
-        Path(__file__).resolve().parent / "Static" / "Nutifylogo.png",
+        Path("static/NutifyLogo.webp"),
+        Path("Static/NutifyLogo.webp"),
+        Path("static/Nutifylogo.webp"),
+        Path("Static/Nutifylogo.webp"),
+        Path(__file__).resolve().parent / "static" / "NutifyLogo.webp",
+        Path(__file__).resolve().parent / "Static" / "NutifyLogo.webp",
+        Path(__file__).resolve().parent / "static" / "Nutifylogo.webp",
+        Path(__file__).resolve().parent / "Static" / "Nutifylogo.webp",
     ]
     for candidate in candidates:
         if candidate.is_file():
-            return FileResponse(candidate, media_type="image/png")
+            return FileResponse(candidate, media_type="image/webp")
     raise HTTPException(status_code=404, detail="Nutify logo not found")
 
 
@@ -971,7 +971,7 @@ def page(title: str, body: str, user: Optional[User] = None, show_fab: bool = Fa
 <body>
   <header class="header">
     <a href="/" class="logo">
-      <img src="/brand-logo" alt="Nutify logo" onerror="this.src='/static/NutifyLogo.png';this.onerror=null;">
+      <img src="/brand-logo" alt="Nutify logo" onerror="this.src='/static/NutifyLogo.webp';this.onerror=null;">
       <span>Nutify</span>
     </a>
     {menu}
@@ -1019,7 +1019,7 @@ def home(request: Request, db: Session = Depends(get_db)):
 
     body = """
     <div class="card" style="text-align:center;padding:40px 20px;">
-      <img src="/static/ScoutThumb.png" alt="Nutify" style="max-width:220px;margin-bottom:16px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutThumb.webp" alt="Nutify" style="max-width:220px;margin-bottom:16px;" onerror="this.style.display='none'">
       <h1>Make renewals less of a worry.</h1>
       <p class="hint">Keep track of passports, insurance, MOTs, subscriptions and more. Organise everything, share with family, and get reminders before things expire.</p>
       <a href="/register" class="btn btn-primary" style="width:auto;padding:14px 28px;">Get started free</a>
@@ -1571,7 +1571,7 @@ def faq_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     body = """
     <div class="card" style="text-align:center;">
-      <img src="/static/ScoutClose.png" alt="Scout" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutClose.webp" alt="Scout" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h2>FAQ & Contact</h2>
       <p>Questions? Email us at <a href="mailto:support@nutify.co.uk">support@nutify.co.uk</a></p>
     </div>
@@ -1628,7 +1628,7 @@ def about_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     body = """
     <div class="card" style="text-align:center;">
-      <img src="/static/ScoutRunning.png" alt="Nutify scout" style="max-width:200px;margin-bottom:16px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutRunning.webp" alt="Nutify scout" style="max-width:200px;margin-bottom:16px;" onerror="this.style.display='none'">
       <h2>About Nutify</h2>
       <p>Nutify is your companion to help organise and track... well... life!</p>
       <p>Passports, insurance, MOTs, subscriptions, medication and even the milk in your fridge! — keep everything organised in one calm place and get friendly reminders before things expire or it’s time to renew.</p>
@@ -1644,7 +1644,7 @@ def upgrade_success(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     body = """
     <div class="card" style="text-align:center;max-width:400px;margin:40px auto;">
-      <img src="/static/ScoutUnlimited.png" alt="" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutUnlimited.webp" alt="" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h2>Congratulations</h2>
       <p>Scout is ready to get to work on your reminders.</p>
       <a href="/dashboard" class="btn btn-primary">Continue</a>
@@ -1659,7 +1659,7 @@ def upgrade_page(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/login")
     body = """
     <div class="card" style="text-align:center;">
-      <img src="/static/ScoutUnlimited.png" alt="" style="max-width:180px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutUnlimited.webp" alt="" style="max-width:180px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h2>Upgrade to Unlimited</h2>
       <p>Free plan: 3 push reminders, max 2 groups, colours only (default calendar dot).</p>
       <h3>Unlimited includes</h3>
@@ -2443,7 +2443,7 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
         <div id="limitModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;">
           <div class="card" style="max-width:360px;text-align:center;position:relative;">
             <button onclick="document.getElementById('limitModal').remove()" style="position:absolute;top:8px;right:8px;background:none;border:none;font-size:1.4rem;cursor:pointer;">×</button>
-            <img src="/static/ScoutBasic.png" alt="" style="max-width:140px;margin-bottom:12px;" onerror="this.style.display='none'">
+            <img src="/static/ScoutBasic.webp" alt="" style="max-width:140px;margin-bottom:12px;" onerror="this.style.display='none'">
             <h3>You've used all your free reminders</h3>
             <p>Upgrade to Unlimited and receive:</p>
             <ul style="text-align:left;">
@@ -2802,7 +2802,7 @@ def suggest_page(request: Request, s: str = "", db: Session = Depends(get_db)):
     body = f"""
     <div class="card" style="text-align:center;position:relative;max-width:420px;margin:20px auto;">
       <a href="/dashboard" style="position:absolute;top:12px;right:16px;font-size:1.4rem;text-decoration:none;color:#999;">✕</a>
-      <img src="/static/ScoutLaughing.png" alt="" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
+      <img src="/static/ScoutLaughing.webp" alt="" style="max-width:160px;margin-bottom:12px;" onerror="this.style.display='none'">
       <h3>Related reminders</h3>
       <p>People who add this often also track:</p>
       {buttons}
