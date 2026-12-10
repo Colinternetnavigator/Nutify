@@ -1710,7 +1710,20 @@ def account_page(request: Request, db: Session = Depends(get_db), msg: str = "")
       <p><strong>Plan:</strong> {user.plan.title()}</p>
       <p><strong>Email verified:</strong> {verified}</p>
     </div>
-    {cancel_section}
+    <div class="card" style="position:relative;">
+      <span onclick="alert('Push notifications: alerts on this device when a reminder is due.\\nEmail notifications (Unlimited): the same reminder sent to your email.')" style="position:absolute;top:12px;right:16px;cursor:pointer;font-weight:700;color:var(--accent);">?</span>
+      <h3>Notifications</h3>
+      <label style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+        <input type="checkbox" id="pushToggle" checked onchange="if(!this.checked && !confirm('Turning this off will prevent notifications coming through to your device. Continue?')) this.checked=true;">
+        Push notifications
+      </label>
+      {'' if not is_unlimited(user) else '''
+      <label style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+        <input type="checkbox" id="emailToggle" checked onchange="if(!this.checked && !confirm('Turning this off will stop email reminders being sent. Continue?')) this.checked=true;">
+        Email notifications
+      </label>
+      '''}
+    </div>
     <div class="card">
       <h3>Change password</h3>
       <form method="post" action="/account/password">
@@ -2544,13 +2557,6 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
           </select>
         </div>
 
-        <div id="renewalHelpBox" style="display:none;margin:8px 0;">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
-            <input type="checkbox" name="renewal_help" value="true" style="width:auto;margin:0;">
-            Help me with renewal closer to the time (prices, links, etc.)
-          </label>
-        </div>
-
         <label>Expiry date <span class="req">*</span></label>
         <input name="expiry_date" type="date" value="{safe_expiry}" required>
 
@@ -2571,7 +2577,6 @@ def add_page(request: Request, db: Session = Depends(get_db), prefill_from: str 
           <div id="secondBox"></div>
         </div>
 
-        <label>Remind me this many days before <span class="req">*</span></label>
         <label>Remind me this many days before <span class="req">*</span></label>
         <div id="daysBoxes">
           <input name="reminder_days" type="number" value="30" min="1" max="365" required style="margin-bottom:6px;">
