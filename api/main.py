@@ -1713,15 +1713,30 @@ def account_page(request: Request, db: Session = Depends(get_db), msg: str = "")
     <div class="card" style="position:relative;">
       <span onclick="alert('Push notifications: alerts on this device when a reminder is due.\\nEmail notifications (Unlimited): the same reminder sent to your email.')" style="position:absolute;top:12px;right:16px;cursor:pointer;font-weight:700;color:var(--accent);">?</span>
       <h3>Notifications</h3>
-      <label style="display:flex;align-items:center;gap:10px;margin:10px 0;">
-        <input type="checkbox" id="pushToggle" checked onchange="if(!this.checked && !confirm('Turning this off will prevent notifications coming through to your device. Continue?')) this.checked=true;">
-        Push notifications
-      </label>
+      <style>
+        .toggle-row {{ display:flex; align-items:center; justify-content:space-between; margin:12px 0; }}
+        .switch {{ position:relative; display:inline-block; width:50px; height:28px; }}
+        .switch input {{ opacity:0; width:0; height:0; }}
+        .slider {{ position:absolute; cursor:pointer; inset:0; background:#dc2626; border-radius:28px; transition:.3s; }}
+        .slider:before {{ position:absolute; content:""; height:22px; width:22px; left:3px; bottom:3px; background:white; border-radius:50%; transition:.3s; }}
+        input:checked + .slider {{ background:#16a34a; }}
+        input:checked + .slider:before {{ transform:translateX(22px); }}
+      </style>
+      <div class="toggle-row">
+        <span>Push notifications</span>
+        <label class="switch">
+          <input type="checkbox" id="pushToggle" checked onchange="if(!this.checked && !confirm('Turning this off will prevent notifications coming through to your device. Continue?')) this.checked=true;">
+          <span class="slider"></span>
+        </label>
+      </div>
       {'' if not is_unlimited(user) else '''
-      <label style="display:flex;align-items:center;gap:10px;margin:10px 0;">
-        <input type="checkbox" id="emailToggle" checked onchange="if(!this.checked && !confirm('Turning this off will stop email reminders being sent. Continue?')) this.checked=true;">
-        Email notifications
-      </label>
+      <div class="toggle-row">
+        <span>Email notifications</span>
+        <label class="switch">
+          <input type="checkbox" id="emailToggle" checked onchange="if(!this.checked && !confirm('Turning this off will stop email reminders being sent. Continue?')) this.checked=true;">
+          <span class="slider"></span>
+        </label>
+      </div>
       '''}
     </div>
     <div class="card">
