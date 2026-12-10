@@ -1280,14 +1280,19 @@ def forgot_password(email: str = Form(...), db: Session = Depends(get_db)):
 
 
 @app.get("/reset-password", response_class=HTMLResponse)
-def reset_password_page(token: str = "", request: Request = None, db: Session = Depends(get_db)):
+def reset_password_page(token: str = "", error: str = "", request: Request = None, db: Session = Depends(get_db)):
+    msg = ""
+    if error == "weak":
+        msg = '<p class="hint" style="color:var(--danger);">Password must be at least 12 characters with one capital letter and one number.</p>'
     body = f"""
     <div class="card" style="max-width:420px;margin:20px auto;">
       <h2>Reset password</h2>
+      {msg}
       <form method="post" action="/reset-password">
         <input type="hidden" name="token" value="{html.escape(token)}">
         <label>New password</label>
-        <input name="password" type="password" required minlength="12" pattern="(?=.*[A-Z])(?=.*[0-9]).{12,}" title="At least 12 characters, one capital letter and one number">
+        <input name="password" type="password" required minlength="12">
+        <p class="hint">At least 12 characters, one capital letter and one number.</p>
         <button type="submit">Update password</button>
       </form>
     </div>
@@ -1297,6 +1302,8 @@ def reset_password_page(token: str = "", request: Request = None, db: Session = 
 
 @app.post("/reset-password")
 def reset_password(token: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    if len(password) < 12 or not any(c.isupper() for c in password) or not any(c.isdigit() for c in password):
+        return RedirectResponse(f"/reset-password?token={token}&error=weak", status_code=302)
     user = db.query(User).filter(User.verification_token == token).first()
     if not user or not user.verification_expires or user.verification_expires < datetime.utcnow():
         return RedirectResponse("/login?error=Invalid+or+expired+reset+link", status_code=302)
